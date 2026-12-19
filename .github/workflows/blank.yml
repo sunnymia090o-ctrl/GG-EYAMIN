@@ -1,5 +1,5 @@
 
-name: Build and Publish GameBox APK
+name: Extract and Publish APK
 
 on:
   workflow_dispatch:
@@ -8,21 +8,36 @@ permissions:
   contents: write
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository files
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP package
+      - name: Extract ZIP
         run: |
-          unzip -o GameBox_GitHub_Package.zip -d gamebox
+          mkdir -p extracted
+          find . -maxdepth 2 -name "*.zip" -exec unzip -o {} -d extracted \;
 
-      - name: Publish APK
+      - name: Find APK
+        run: |
+          APK=$(find . -type f -name "*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "APK file not found!"
+            exit 1
+          fi
+          cp "$APK" GameBox.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameBox-APK
+          path: GameBox.apk
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: gamebox-v1
+          tag_name: gamebox-v2
           name: GameBox APK
-          files: gamebox/GameBox-original.apk
-          make_latest: true
+          files: GameBox.apk

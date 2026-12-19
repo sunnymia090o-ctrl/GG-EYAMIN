@@ -1,0 +1,28 @@
+
+name: Build and Publish GameBox APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository files
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP package
+        run: |
+          unzip -o GameBox_GitHub_Package.zip -d gamebox
+
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gamebox-v1
+          name: GameBox APK
+          files: gamebox/GameBox-original.apk
+          make_latest: true
